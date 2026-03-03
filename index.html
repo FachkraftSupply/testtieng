@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Đánh Giá Phỏng Vấn – Elite Education</title>
+<style>
+  :root {
+    --primary: #1a472a;
+    --accent: #d4a017;
+    --bg: #f8f6f1;
+    --card: #ffffff;
+    --border: #e0dbd0;
+    --text: #2c2c2c;
+    --muted: #7a7a7a;
+    --kém: #e74c3c;
+    --tbình: #e67e22;
+    --tốt: #27ae60;
+    --tuyệt: #2980b9;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px 14px 60px; }
+
+  .header { background: var(--primary); color: white; border-radius: var(--radius); padding: 18px 22px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+  .header h1 { font-size: 17px; font-weight: 700; }
+  .header p { font-size: 12px; opacity: .75; margin-top: 2px; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 7px; margin-bottom: 14px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  @media(max-width:580px) { .grid-2,.grid-3 { grid-template-columns: 1fr; } }
+
+  .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 4px; }
+  .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 8px 11px; font-size: 14px; color: var(--text); background: #fafaf8; font-family: inherit; transition: border .2s; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--primary); background: white; }
+  .field textarea { resize: vertical; min-height: 60px; }
+  .field input[readonly] { background: #f0ede6; color: var(--muted); cursor: default; }
+
+  /* Score 4 options */
+  .score-block { margin-bottom: 6px; }
+  .score-options { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-bottom: 10px; }
+  @media(max-width:420px) { .score-options { grid-template-columns: repeat(2,1fr); } }
+  .score-option input[type="radio"] { display: none; }
+  .score-option label { display: flex; flex-direction: column; align-items: center; padding: 9px 4px; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; transition: all .15s; background: #fafaf8; text-align: center; }
+  .score-option label:hover { border-color: #bbb; background: #f0ede6; }
+  .score-option .opt-emoji { font-size: 18px; }
+  .score-option .opt-label { font-size: 10px; font-weight: 700; margin-top: 2px; }
+  .score-option .opt-pt { font-size: 10px; color: var(--muted); }
+  .score-option input[value="0.5"]:checked + label { border-color: var(--kém); background: #fdf0ee; }
+  .score-option input[value="0.5"]:checked + label .opt-label { color: var(--kém); }
+  .score-option input[value="1"]:checked + label { border-color: var(--tbình); background: #fef6ec; }
+  .score-option input[value="1"]:checked + label .opt-label { color: var(--tbình); }
+  .score-option input[value="1.5"]:checked + label { border-color: var(--tốt); background: #eaf7ef; }
+  .score-option input[value="1.5"]:checked + label .opt-label { color: var(--tốt); }
+  .score-option input[value="2"]:checked + label { border-color: var(--tuyệt); background: #eaf2fb; }
+  .score-option input[value="2"]:checked + label .opt-label { color: var(--tuyệt); }
+
+  /* Detail tag buttons */
+  .detail-section { background: #f8f6f1; border-radius: 8px; padding: 10px 12px; }
+  .detail-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 8px; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tag-btn { display: none; }
+  .tag-btn + label { padding: 5px 11px; border: 1.5px solid var(--border); border-radius: 20px; font-size: 12px; cursor: pointer; background: white; transition: all .15s; user-select: none; white-space: nowrap; }
+  .tag-btn + label:hover { border-color: #999; background: #f0ede6; }
+  .tag-btn:checked + label { background: var(--primary); color: white; border-color: var(--primary); }
+
+  .detail-note { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; font-size: 13px; font-family: inherit; background: white; resize: none; min-height: 50px; }
+  .detail-note:focus { outline: none; border-color: var(--primary); }
+
+  /* Criterion wrapper */
+  .criterion { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+  .criterion-header { background: #f0ede6; padding: 10px 14px; display: flex; align-items: center; gap: 8px; }
+  .criterion-title { font-size: 14px; font-weight: 700; flex: 1; }
+  .criterion-body { padding: 14px; }
+
+  /* Situation items */
+  .situation-item { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+  .situation-header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #f8f6f1; cursor: pointer; }
+  .situation-header input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0; cursor: pointer; }
+  .situation-header-label { font-size: 13px; font-weight: 600; flex: 1; }
+  .situation-body { display: none; padding: 14px; border-top: 1px solid var(--border); }
+  .situation-body.open { display: block; }
+
+  /* Verdict */
+  .verdict-options { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+  @media(max-width:420px) { .verdict-options { grid-template-columns: 1fr; } }
+  .verdict-opt input[type="radio"] { display: none; }
+  .verdict-opt label { display: flex; flex-direction: column; align-items: center; padding: 12px 6px; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; text-align: center; background: #fafaf8; transition: all .2s; }
+  .verdict-opt .v-icon { font-size: 20px; }
+  .verdict-opt .v-label { font-size: 12px; font-weight: 700; margin-top: 3px; }
+  .verdict-opt input[value="Đạt"]:checked + label { border-color: var(--tốt); background: #eaf7ef; }
+  .verdict-opt input[value="Đạt"]:checked + label .v-label { color: var(--tốt); }
+  .verdict-opt input[value="Cần luyện thêm"]:checked + label { border-color: var(--tbình); background: #fef6ec; }
+  .verdict-opt input[value="Cần luyện thêm"]:checked + label .v-label { color: var(--tbình); }
+  .verdict-opt input[value="Chưa đạt"]:checked + label { border-color: var(--kém); background: #fdf0ee; }
+  .verdict-opt input[value="Chưa đạt"]:checked + label .v-label { color: var(--kém); }
+
+  /* Total bar */
+  .score-total-box { background: var(--primary); color: white; border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .score-total-label { font-size: 13px; opacity: .85; }
+  .score-total-value { font-size: 30px; font-weight: 800; }
+  .score-total-max { font-size: 15px; opacity: .6; }
+  .score-bar-bg { background: rgba(255,255,255,.2); border-radius: 20px; height: 7px; overflow: hidden; min-width: 120px; flex: 1; }
+  .score-bar-fill { background: var(--accent); height: 100%; border-radius: 20px; transition: width .4s ease; width: 0%; }
+  .breakdown { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .breakdown span { font-size: 11px; opacity: .75; }
+
+  .btn-submit { width: 100%; background: var(--accent); color: #1a1a1a; font-weight: 800; font-size: 15px; border: none; border-radius: var(--radius); padding: 15px; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-submit:hover { background: #c49010; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+  .btn-submit:disabled { background: #ccc; transform: none; cursor: not-allowed; }
+
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #222; color: white; padding: 11px 22px; border-radius: 8px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 9999; white-space: nowrap; max-width: 90vw; text-align: center; }
+  #toast.show { opacity: 1; }
+  #toast.success { background: #27ae60; }
+  #toast.error { background: #e74c3c; }
+
+  .spinner { display: none; width: 16px; height: 16px; border: 3px solid rgba(0,0,0,.15); border-top-color: #333; border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .required { color: var(--kém); }
+  .mb10 { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="font-size:26px">🎓</div>
+  <div>
+    <h1>Form Đánh Giá Phỏng Vấn Tiếng Đức</h1>
+    <p>Elite Education – Ausbildung Germany</p>
+  </div>
+</div>
+
+<form id="interviewForm" novalidate>
+
+<!-- ① THÔNG TIN CƠ BẢN -->
+<div class="card">
+  <div class="card-title">📋 Thông tin cơ bản</div>
+  <div class="grid-2 mb10">
+    <div class="field">
+      <label>Công ty / Trung tâm <span class="required">*</span></label>
+      <select name="company" required>
+        <option value="">-- Chọn --</option>
+        <option>ELMC</option><option>ELHT</option><option>ELTS</option>
+        <option>ELHZ</option><option>ICO</option><option>GAC</option>
+        <option>GEZ</option><option>HND</option><option>DSHI</option>
+        <option>Khác</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Tên học viên <span class="required">*</span></label>
+      <input type="text" name="student_name" placeholder="Họ và tên đầy đủ" required>
+    </div>
+  </div>
+  <div class="grid-3 mb10">
+    <div class="field">
+      <label>Nghề muốn đi <span class="required">*</span></label>
+      <select name="profession" required>
+        <option value="">-- Chọn nghề --</option>
+        <option>ZFA – Trợ lý nha khoa</option>
+        <option>MFA – Trợ lý y khoa</option>
+        <option>Koch/Köchin – Đầu bếp</option>
+        <option>Fachverkäufer/in – Bán hàng</option>
+        <option>Maler – Thợ sơn</option>
+        <option>Bäcker/in – Làm bánh</option>
+        <option>HOFA – Tiếp đón khách sạn</option>
+        <option>Flex – Linh hoạt</option>
+        <option>Khác</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Nơi muốn đến</label>
+      <input type="text" name="destination" placeholder="Berlin, Bayern, flex…">
+    </div>
+    <div class="field">
+      <label>Ngày phỏng vấn</label>
+      <input type="text" name="interview_date" id="interviewDate" readonly>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="field">
+      <label>Người đánh giá <span class="required">*</span></label>
+      <input type="text" name="evaluator" placeholder="Tên giáo viên" required>
+    </div>
+    <div class="field">
+      <label>Bằng / Chứng chỉ</label>
+      <input type="text" name="certificate" placeholder="B1 Telc T10/2025 VN">
+    </div>
+  </div>
+</div>
+
+<!-- ② TIÊU CHÍ ĐÁNH GIÁ -->
+<div class="card">
+  <div class="card-title">⭐ Tiêu chí đánh giá</div>
+
+  <!-- 1. Phát âm -->
+  <div class="criterion">
+    <div class="criterion-header">
+      <span>🗣️</span>
+      <span class="criterion-title">1. Phát âm</span>
+    </div>
+    <div class="criterion-body">
+      <div class="score-options">
+        <div class="score-option"><input type="radio" name="score_pronunciation" id="p1" value="0.5" required><label for="p1"><span class="opt-emoji">😟</span><span class="opt-label">Kém</span><span class="opt-pt">0.5đ</span></label></div>
+        <div class="score-option"><input type="radio" name="score_pronunciation" id="p2" value="1"><label for="p2"><span class="opt-emoji">😐</span><span class="opt-label">Trung bình</span><span class="opt-pt">1.0đ</span></label></div>
+        <div class="score-option"><input type="radio" name="score_pronunciation" id="p3" value="1.5"><label for="p3"><span class="opt-emoji">🙂</span><span class="opt-label">Tốt</span><span class="opt-pt">1.5đ</span></label></div>
+        <div class="score-option"><input type="radio" name="score_pronunciation" id="p4" value="2"><label for="p4"><span class="opt-emoji">😄</span><span class="opt-label">Tuyệt vời</span><span class="opt-pt">2.0đ</span></label></div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-label">Lỗi thường gặp (chọn tất cả phù hợp)</div>
+        <div class="tag-group">
+          <input class="tag-btn" type="checkbox" id="pr1" name="detail_pronunciation[]" value="Lỗi sch/ch"><label for="pr1">sch/ch sai</label>
+          <input class="tag-btn" type="checkbox" id="pr2" name="detail_pronunciation[]" value="Lỗi l/n"><label for="pr2">l/n lẫn</label>
+          <input class="tag-btn" type="checkbox" id="pr3" name="detail_pronunciation[]" value="Lỗi s/z"><label for="pr3">s/z sai</label>
+          <input class="tag-btn" type="checkbox" id="pr4" name="detail_pronunciation[]" value="Umlaut sai (ä/ö/ü)"><label for="pr4">Umlaut ä/ö/ü</label>
+          <input class="tag-btn" type="checkbox" id="pr5" name="detail_pronunciation[]" value="Không có ngữ điệu, đều đều"><label for="pr5">Đều đều, không ngữ điệu</label>
+          <input class="tag-btn" type="checkbox" id="pr6" name="detail_pronunciation[]" value="Giọng vùng miền nặng (dialect)"><label for="pr6">Giọng vùng miền</label>
+          <input class="tag-btn" type="checkbox" id="pr7" name="detail_pronunciation[]" value="Nói giật từng âm, từng từ"><label for="pr7">Nói giật cục</label>
+          <input class="tag-btn" type="checkbox" id="pr8" name="detail_pronunciation[]" value="Nói nhanh nuốt âm"><label for="pr8">Nuốt âm</label>
+          <input class="tag-btn" type="checkbox" id="pr9" name="detail_pronunciation[]" value="Xu hướng lên giọng cuối câu"><label for="pr9">Lên giọng cuối câu</label>
+          <input class="tag-btn" type="checkbox" id="pr10" name="detail_pronunciation[]" value="Phát âm to, rõ ràng"><label for="pr10">✅ To, rõ ràng</label>
+        </div>
+        <textarea class="detail-note" name="note_pronunciation" placeholder="Ghi chú thêm về phát âm (VD: ich→itsch, sprechen→pét xừn…)"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Nghe hiểu -->
+  <div class="criterion">
+    <div class="criterion-header">
+      <span>👂</span>
+      <span class="criterion-title">2. Nghe hiểu & Phản xạ</span>
+    </div>
+    <div class="criterion-body">
+      <div class="score-options">
+        <div class="score-option"><input type="radio" name="score_listening" id="l1" value="0.5" required><label for="l1"><span class="opt-emoji">😟</span><span class="opt-label">Kém</span><span class="opt-pt">0.5đ</span></label></div>
+        <div class="score-option"><input type="radio" name="score_listening" id="l2" value="1"><label for="l2"><span class="opt-emoji">😐</span><span class="opt-label">Trung bình</span><span class="opt-pt">1.0đ</span></label></div>
+        <div class="score-option"><input type="radio" name="score_listening" id="l3" value="1.5"><label for="l3"><span class="opt-emoji">🙂</span><span class="opt-label">Tốt</span><span class="opt-pt">1.5đ</span></label></div>
+        <div class="score-option"><input type="radio" name="score_listening" id="l4" value="2"><label for="l4"><span class="opt-emoji">😄</span><span class="opt-label">Tuyệt vời</span><span class="opt-pt">2.0đ</span></label></div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-label">Đặc điểm nghe hiểu</div>
+        <div class="tag-group">
+          <input class="tag-btn" type="checkbox" id="li1" name="detail_listening[]" value="Hiểu ~50% câu hỏi"><label for="li1">~50% hiểu</label>
+          <input class="tag-btn" type="checkbox" id="li2" name="detail_listening[]" value="Hiểu ~60-70% câu hỏi"><label for="li2">~60-70% hiểu</label>
+          <input class="tag-btn" type="checkbox" id="li3" name="detail_listening[]" value="Hiểu ~80-90% câu hỏi"><label for="li3">~80-90% hiểu</label>
+          <input class="tag-btn" type="checkbox" id="li4" name="detail_listening[]" value="Câu nào cũng phải nhắc lại"><label for="li4">Phải nhắc mọi câu</label>
+          <input class="tag-btn" type="checkbox" id="li5" name="detail_listening[]" value="Câu spontan không hiểu, chỉ hiểu câu đã chuẩn bị"><label for="li5">Chỉ hiểu câu đã chuẩn bị</label>
+          <input class="tag-btn" type="checkbox" id="li6" name="detail_listening[]" value="Im lặng khi không hiểu"><label for="li6">Im lặng khi không hiểu</label>
+          <input class="tag-btn" type="checkbox" id="li7" name="detail_listening[]" value="Biết hỏi lại (können Sie wiederholen?)"><label for="li7">✅ Biết hỏi lại</label>
+          <input class="tag-btn" type="checkbox" id="li8" name="detail_listening[]" value="Phản xạ nhanh, không cần nhắc lại"><label for="li8">✅ Phản xạ nhanh</label>
+          <input class="tag-btn" type="checkbox" id="li9" name="detail_listening[]" value="Thiếu từ vựng nên không hiểu dù nghe được âm"><label for="li9">Thiếu từ vựng</label>
+        </div>
+        <textarea class="detail-note" name="note_listening" placeholder="VD: Hiểu 70%, câu spontan phải nhắc 2 lần, không hiểu từ 'Verwandte'…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Nội dung -->
+  <div class="criterion">
+    <div class="criterion-header">
+      <span>💬</span>
+      <span class="criterion-title">3. Nội dung câu trả lời</span>
+    </div>
+    <div class="criterion-body">
+      <div class="score-options">
+        <div class="score-option"><input type="radio" name="score_content" id="c1" value="0.5" required><label for="c1"><span class="opt-emoji">😟</span><span class="opt-label">Kém</span><span class="opt-pt">0.5đ</span></label></div>
+        <div class="score-option"><input type="radio" name="score_content" id="c2" value="1"><label for="c2"><span class="opt-emoji">😐</span><span class="opt-label">Trung bình</span><span class="opt-pt">1.0đ</span></label></div>
+        <div class="score-option"><input type="radio" name="score_content" id="c3" value="1.5"><label for="c3"><span class="opt-emoji">🙂</span><span class="opt-label">Tốt</span><span class="opt-pt">1.5đ</span></label></div>
+        <div class="score-option"><input type="radio" name="score_content" id="c4" value="2"><label for="c4"><span class="opt-emoji">😄</span><span class="opt-label">Tuyệt vời</span><span class="opt-pt">2.0đ</span></label></div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-label">Đặc điểm nội dung</div>
+        <div class="tag-group">
+          <input class="tag-btn" type="checkbox" id="ct1" name="detail_content[]" value="Có chuẩn bị kỹ nội dung"><label for="ct1">✅ Chuẩn bị kỹ</label>
+          <input class="tag-btn" type="checkbox" id="ct2" name="detail_content[]" value="Chưa chuẩn bị nội dung"><label for="ct2">❌ Chưa chuẩn bị</label>
+          <input class="tag-btn" type="checkbox" id="ct3" name="detail_content[]" value="Freisprechen yếu, ậm ừ nhiều"><label for="ct3">Ậm ừ, freisprechen yếu</label>
+          <input class="tag-btn" type="checkbox" id="ct4" name="detail_content[]" value="Liếc giấy, đọc thuộc bài"><label for="ct4">Liếc giấy / đọc thuộc</label>
+          <input class="tag-btn" type="checkbox" id="ct5" name="detail_content[]" value="Tạo câu tự do còn yếu, nhiều lỗi ngữ pháp"><label for="ct5">Lỗi ngữ pháp nhiều</label>
+          <input class="tag-btn" type="checkbox" id="ct6" name="detail_content[]" value="Chèn tiếng Việt khi thiếu từ vựng"><label for="ct6">Chèn tiếng Việt</label>
+          <input class="tag-btn" type="checkbox" id="ct7" name="detail_content[]" value="Câu trả lời đủ ý, mạch lạc"><label for="ct7">✅ Đủ ý, mạch lạc</label>
+          <input class="tag-btn" type="checkbox" id="ct8" name="detail_content[]" value="Dùng được từ vựng B1+"><label for="ct8">✅ Từ vựng B1+</label>
+          <input class="tag-btn" type="checkbox" id="ct9" name="detail_content[]" value="Câu trả lời cụt, chỉ dùng từ khóa"><label for="ct9">Trả lời cụt, dùng keyword</label>
+        </div>
+        <textarea class="detail-note" name="note_content" placeholder="VD: Phần Vorstellung tốt, nhưng câu hỏi mở rộng ậm ừ nhiều, chèn tiếng Việt khi thiếu từ…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Thái độ -->
+  <div class="criterion">
+    <div class="criterion-header">
+      <span>😊</span>
+      <span class="criterion-title">4. Thái độ & Hình thức</span>
+    </div>
+    <div class="criterion-body">
+      <div class="score-options">
+        <div class="score-option"><input type="radio" name="score_attitude" id="a1" value="0.5" required><label for="a1"><span class="opt-emoji">😟</span><span class="opt-label">Kém</span><span class="opt-pt">0.5đ</span></label></div>
+        <div class="score-option"><input type="radio" name="score_attitude" id="a2" value="1"><label for="a2"><span class="opt-emoji">😐</span><span class="opt-label">Trung bình</span><span class="opt-pt">1.0đ</span></label></div>
+        <div class="score-option"><input type="radio" name="score_attitude" id="a3" value="1.5"><label for="a3"><span class="opt-emoji">🙂</span><span class="opt-label">Tốt</span><span class="opt-pt">1.5đ</span></label></div>
+        <div class="score-option"><input type="radio" name="score_attitude" id="a4" value="2"><label for="a4"><span class="opt-emoji">😄</span><span class="opt-label">Tuyệt vời</span><span class="opt-pt">2.0đ</span></label></div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-label">Đặc điểm thái độ</div>
+        <div class="tag-group">
+          <input class="tag-btn" type="checkbox" id="at1" name="detail_attitude[]" value="Tươi cười, tự tin"><label for="at1">✅ Tươi cười, tự tin</label>
+          <input class="tag-btn" type="checkbox" id="at2" name="detail_attitude[]" value="Mặt căng thẳng, lo lắng"><label for="at2">Căng thẳng</label>
+          <input class="tag-btn" type="checkbox" id="at3" name="detail_attitude[]" value="Run, mắt chớp nhiều"><label for="at3">Run / bồn chồn</label>
+          <input class="tag-btn" type="checkbox" id="at4" name="detail_attitude[]" value="Mặt cau có khi không hiểu"><label for="at4">Cau có khi không hiểu</label>
+          <input class="tag-btn" type="checkbox" id="at5" name="detail_attitude[]" value="Chỉnh chu, đúng giờ"><label for="at5">✅ Chỉnh chu, đúng giờ</label>
+          <input class="tag-btn" type="checkbox" id="at6" name="detail_attitude[]" value="Lắng nghe tốt khi được góp ý"><label for="at6">✅ Lắng nghe góp ý</label>
+          <input class="tag-btn" type="checkbox" id="at7" name="detail_attitude[]" value="Che miệng khi nói hoặc cười"><label for="at7">Che miệng</label>
+          <input class="tag-btn" type="checkbox" id="at8" name="detail_attitude[]" value="Chủ động trong phỏng vấn"><label for="at8">✅ Chủ động</label>
+          <input class="tag-btn" type="checkbox" id="at9" name="detail_attitude[]" value="Thái độ thụ động, chờ hỏi mới nói"><label for="at9">Thụ động</label>
+        </div>
+        <textarea class="detail-note" name="note_attitude" placeholder="VD: Tươi cười khi hiểu câu, nhưng mặt cau có khi bị hỏi lại nhiều lần…"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ③ CÂU HỎI TÌNH HUỐNG -->
+<div class="card">
+  <div class="card-title">🎯 5. Câu hỏi tình huống</div>
+  <p style="font-size:12px; color:var(--muted); margin-bottom:14px">Tick vào tình huống đã hỏi → ghi câu trả lời của học viên → chấm điểm tổng</p>
+
+  <!-- Situation items -->
+  <div id="situationList">
+
+    <div class="situation-item">
+      <div class="situation-header" onclick="toggleSit(this)">
+        <input type="checkbox" name="sit_check[]" value="Làm thêm giờ / cuối tuần" onclick="event.stopPropagation(); handleSitCheck(this)">
+        <span class="situation-header-label">⏰ Làm thêm giờ / cuối tuần</span>
+        <span style="font-size:12px;color:var(--muted)">▼</span>
+      </div>
+      <div class="situation-body">
+        <div class="field mb10">
+          <label>Câu trả lời của học viên</label>
+          <textarea name="sit_answer_1" placeholder="Ghi lại câu trả lời (bằng tiếng Việt hoặc Đức đều được)…"></textarea>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Đánh giá câu trả lời này</div>
+          <div class="tag-group">
+            <input class="tag-btn" type="checkbox" id="sa1a" name="sit_tag_1[]" value="Trả lời đúng trọng tâm"><label for="sa1a">✅ Đúng trọng tâm</label>
+            <input class="tag-btn" type="checkbox" id="sa1b" name="sit_tag_1[]" value="Không hiểu câu hỏi"><label for="sa1b">Không hiểu</label>
+            <input class="tag-btn" type="checkbox" id="sa1c" name="sit_tag_1[]" value="Trả lời ậm ừ, loanh quanh"><label for="sa1c">Ậm ừ loanh quanh</label>
+            <input class="tag-btn" type="checkbox" id="sa1d" name="sit_tag_1[]" value="Câu trả lời tốt, có lý do rõ ràng"><label for="sa1d">✅ Có lý do rõ ràng</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="situation-item">
+      <div class="situation-header" onclick="toggleSit(this)">
+        <input type="checkbox" name="sit_check[]" value="Kündigung – bị sa thải" onclick="event.stopPropagation(); handleSitCheck(this)">
+        <span class="situation-header-label">📋 Kündigung – bị sa thải</span>
+        <span style="font-size:12px;color:var(--muted)">▼</span>
+      </div>
+      <div class="situation-body">
+        <div class="field mb10">
+          <label>Câu trả lời của học viên</label>
+          <textarea name="sit_answer_2" placeholder="VD: Bình tĩnh, hỏi lý do, học từ lỗi sai, tìm cơ hội mới…"></textarea>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Đánh giá câu trả lời này</div>
+          <div class="tag-group">
+            <input class="tag-btn" type="checkbox" id="sa2a" name="sit_tag_2[]" value="Trả lời đúng trọng tâm"><label for="sa2a">✅ Đúng trọng tâm</label>
+            <input class="tag-btn" type="checkbox" id="sa2b" name="sit_tag_2[]" value="Không hiểu câu hỏi"><label for="sa2b">Không hiểu</label>
+            <input class="tag-btn" type="checkbox" id="sa2c" name="sit_tag_2[]" value="Trả lời cứng nhắc, thiếu sáng tạo"><label for="sa2c">Thiếu sáng tạo</label>
+            <input class="tag-btn" type="checkbox" id="sa2d" name="sit_tag_2[]" value="Thể hiện tư duy tích cực, trưởng thành"><label for="sa2d">✅ Tư duy tích cực</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="situation-item">
+      <div class="situation-header" onclick="toggleSit(this)">
+        <input type="checkbox" name="sit_check[]" value="Đồng nghiệp không tốt / Mobbing" onclick="event.stopPropagation(); handleSitCheck(this)">
+        <span class="situation-header-label">👥 Đồng nghiệp không tốt / Mobbing</span>
+        <span style="font-size:12px;color:var(--muted)">▼</span>
+      </div>
+      <div class="situation-body">
+        <div class="field mb10">
+          <label>Câu trả lời của học viên</label>
+          <textarea name="sit_answer_3" placeholder="VD: Giữ bình tĩnh, nói chuyện trực tiếp, báo quản lý nếu cần…"></textarea>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Đánh giá câu trả lời này</div>
+          <div class="tag-group">
+            <input class="tag-btn" type="checkbox" id="sa3a" name="sit_tag_3[]" value="Trả lời đúng trọng tâm"><label for="sa3a">✅ Đúng trọng tâm</label>
+            <input class="tag-btn" type="checkbox" id="sa3b" name="sit_tag_3[]" value="Không hiểu câu hỏi"><label for="sa3b">Không hiểu</label>
+            <input class="tag-btn" type="checkbox" id="sa3c" name="sit_tag_3[]" value="Trả lời sáo rỗng, thiếu thực tế"><label for="sa3c">Sáo rỗng</label>
+            <input class="tag-btn" type="checkbox" id="sa3d" name="sit_tag_3[]" value="Kể được kinh nghiệm thực tế tương tự"><label for="sa3d">✅ Có kinh nghiệm thực tế</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="situation-item">
+      <div class="situation-header" onclick="toggleSit(this)">
+        <input type="checkbox" name="sit_check[]" value="Mâu thuẫn với đồng nghiệp (Konflikt)" onclick="event.stopPropagation(); handleSitCheck(this)">
+        <span class="situation-header-label">🔥 Mâu thuẫn – Konflikt</span>
+        <span style="font-size:12px;color:var(--muted)">▼</span>
+      </div>
+      <div class="situation-body">
+        <div class="field mb10">
+          <label>Câu trả lời của học viên</label>
+          <textarea name="sit_answer_4" placeholder="VD: Tìm giải pháp, Kommunikation, giữ bình tĩnh…"></textarea>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Đánh giá câu trả lời này</div>
+          <div class="tag-group">
+            <input class="tag-btn" type="checkbox" id="sa4a" name="sit_tag_4[]" value="Trả lời đúng trọng tâm"><label for="sa4a">✅ Đúng trọng tâm</label>
+            <input class="tag-btn" type="checkbox" id="sa4b" name="sit_tag_4[]" value="Không hiểu câu hỏi"><label for="sa4b">Không hiểu</label>
+            <input class="tag-btn" type="checkbox" id="sa4c" name="sit_tag_4[]" value="Nhấn mạnh Kommunikation và tìm giải pháp"><label for="sa4c">✅ Nhấn mạnh Kommunikation</label>
+            <input class="tag-btn" type="checkbox" id="sa4d" name="sit_tag_4[]" value="Trả lời chung chung, thiếu cụ thể"><label for="sa4d">Chung chung</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="situation-item">
+      <div class="situation-header" onclick="toggleSit(this)">
+        <input type="checkbox" name="sit_check[]" value="Môi trường làm việc căng thẳng" onclick="event.stopPropagation(); handleSitCheck(this)">
+        <span class="situation-header-label">😰 Môi trường làm việc căng thẳng</span>
+        <span style="font-size:12px;color:var(--muted)">▼</span>
+      </div>
+      <div class="situation-body">
+        <div class="field mb10">
+          <label>Câu trả lời của học viên</label>
+          <textarea name="sit_answer_5" placeholder="VD: Đã có kinh nghiệm làm việc áp lực, biết cách quản lý thời gian…"></textarea>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Đánh giá câu trả lời này</div>
+          <div class="tag-group">
+            <input class="tag-btn" type="checkbox" id="sa5a" name="sit_tag_5[]" value="Trả lời đúng trọng tâm"><label for="sa5a">✅ Đúng trọng tâm</label>
+            <input class="tag-btn" type="checkbox" id="sa5b" name="sit_tag_5[]" value="Không hiểu câu hỏi"><label for="sa5b">Không hiểu</label>
+            <input class="tag-btn" type="checkbox" id="sa5c" name="sit_tag_5[]" value="Dẫn chứng kinh nghiệm thực tế"><label for="sa5c">✅ Dẫn chứng thực tế</label>
+            <input class="tag-btn" type="checkbox" id="sa5d" name="sit_tag_5[]" value="Trả lời lý thuyết suông"><label for="sa5d">Lý thuyết suông</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="situation-item">
+      <div class="situation-header" onclick="toggleSit(this)">
+        <input type="checkbox" name="sit_check[]" value="Khách hàng khó tính" onclick="event.stopPropagation(); handleSitCheck(this)">
+        <span class="situation-header-label">😤 Khách hàng khó tính</span>
+        <span style="font-size:12px;color:var(--muted)">▼</span>
+      </div>
+      <div class="situation-body">
+        <div class="field mb10">
+          <label>Câu trả lời của học viên</label>
+          <textarea name="sit_answer_6" placeholder="VD: Lắng nghe, không cãi lại, tìm giải pháp, hỏi quản lý nếu cần…"></textarea>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Đánh giá câu trả lời này</div>
+          <div class="tag-group">
+            <input class="tag-btn" type="checkbox" id="sa6a" name="sit_tag_6[]" value="Trả lời đúng trọng tâm"><label for="sa6a">✅ Đúng trọng tâm</label>
+            <input class="tag-btn" type="checkbox" id="sa6b" name="sit_tag_6[]" value="Không hiểu câu hỏi"><label for="sa6b">Không hiểu</label>
+            <input class="tag-btn" type="checkbox" id="sa6c" name="sit_tag_6[]" value="Thể hiện sự kiên nhẫn, chuyên nghiệp"><label for="sa6c">✅ Chuyên nghiệp</label>
+            <input class="tag-btn" type="checkbox" id="sa6d" name="sit_tag_6[]" value="Không có kinh nghiệm xử lý"><label for="sa6d">Thiếu kinh nghiệm</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /situationList -->
+
+  <!-- Điểm tổng tình huống -->
+  <div style="background:#f0ede6; border-radius:8px; padding:12px; margin-top:12px">
+    <div style="font-size:13px; font-weight:700; margin-bottom:10px">Điểm tổng phần câu hỏi tình huống:</div>
+    <div class="score-options">
+      <div class="score-option"><input type="radio" name="score_situation" id="s1" value="0.5" required><label for="s1"><span class="opt-emoji">😟</span><span class="opt-label">Kém</span><span class="opt-pt">0.5đ</span></label></div>
+      <div class="score-option"><input type="radio" name="score_situation" id="s2" value="1"><label for="s2"><span class="opt-emoji">😐</span><span class="opt-label">Trung bình</span><span class="opt-pt">1.0đ</span></label></div>
+      <div class="score-option"><input type="radio" name="score_situation" id="s3" value="1.5"><label for="s3"><span class="opt-emoji">🙂</span><span class="opt-label">Tốt</span><span class="opt-pt">1.5đ</span></label></div>
+      <div class="score-option"><input type="radio" name="score_situation" id="s4" value="2"><label for="s4"><span class="opt-emoji">😄</span><span class="opt-label">Tuyệt vời</span><span class="opt-pt">2.0đ</span></label></div>
+    </div>
+  </div>
+</div>
+
+<!-- ④ NHẬN XÉT & KẾT LUẬN -->
+<div class="card">
+  <div class="card-title">📝 Nhận xét & Kết luận</div>
+  <div class="grid-2 mb10">
+    <div class="field">
+      <label>✅ Điểm mạnh</label>
+      <textarea name="strengths" placeholder="VD: Tươi cười, thái độ tốt, có kn làm nhà hàng…"></textarea>
+    </div>
+    <div class="field">
+      <label>⚠️ Cần cải thiện</label>
+      <textarea name="improvements" placeholder="VD: Cần luyện nghe, bổ sung từ vựng, hạn chế liếc giấy…"></textarea>
+    </div>
+  </div>
+  <div class="field mb10">
+    <label>💡 Ghi chú thêm (tuổi, quê, bằng, kinh nghiệm…)</label>
+    <textarea name="notes" placeholder="VD: 20t, Bắc Ninh, B1 Telc T10/2025, có kn bán hàng 3 tháng, chị ở Berlin…" style="min-height:50px"></textarea>
+  </div>
+  <div style="font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:8px">Kết luận <span class="required">*</span></div>
+  <div class="verdict-options">
+    <div class="verdict-opt"><input type="radio" name="verdict" id="v1" value="Đạt" required><label for="v1"><span class="v-icon">✅</span><span class="v-label">ĐẠT – Nhận hồ sơ</span></label></div>
+    <div class="verdict-opt"><input type="radio" name="verdict" id="v2" value="Cần luyện thêm"><label for="v2"><span class="v-icon">📚</span><span class="v-label">Cần luyện thêm</span></label></div>
+    <div class="verdict-opt"><input type="radio" name="verdict" id="v3" value="Chưa đạt"><label for="v3"><span class="v-icon">❌</span><span class="v-label">Chưa đạt</span></label></div>
+  </div>
+</div>
+
+<!-- TỔNG ĐIỂM -->
+<div class="score-total-box">
+  <div>
+    <div class="score-total-label">Tổng điểm</div>
+    <div class="breakdown" id="breakdown">
+      <span>Phát âm: –</span><span>Nghe: –</span><span>Nội dung: –</span><span>Tình huống: –</span><span>Thái độ: –</span>
+    </div>
+  </div>
+  <div style="text-align:right">
+    <span class="score-total-value" id="scoreDisplay">0</span>
+    <span class="score-total-max">/10</span>
+  </div>
+  <div class="score-bar-bg"><div class="score-bar-fill" id="scoreBar"></div></div>
+</div>
+
+<button type="submit" class="btn-submit" id="submitBtn">
+  <span>🤖 Tổng hợp AI → Telegram + ClickUp</span>
+  <div class="spinner" id="spinner"></div>
+</button>
+
+</form>
+<div id="toast"></div>
+
+<script>
+// Auto set today's date
+(function() {
+  const d = new Date();
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const yyyy = d.getFullYear();
+  document.getElementById('interviewDate').value = `${dd}/${mm}/${yyyy}`;
+})();
+
+// Live score
+const scoreNames = ['pronunciation','listening','content','situation','attitude'];
+const scoreLabels = ['Phát âm','Nghe','Nội dung','Tình huống','Thái độ'];
+function updateScore() {
+  let total = 0;
+  const parts = scoreNames.map((f, i) => {
+    const el = document.querySelector(`input[name="score_${f}"]:checked`);
+    const v = el ? parseFloat(el.value) : 0;
+    total += v;
+    return `${scoreLabels[i]}: ${el ? v+'đ' : '–'}`;
+  });
+  document.getElementById('scoreDisplay').textContent = total.toFixed(1);
+  document.getElementById('scoreBar').style.width = (total/10*100)+'%';
+  document.getElementById('breakdown').innerHTML = parts.map(p=>`<span>${p}</span>`).join('');
+}
+document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', updateScore));
+
+// Situation toggle
+function toggleSit(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+  const arr = header.querySelector('span:last-child');
+  arr.textContent = body.classList.contains('open') ? '▲' : '▼';
+}
+function handleSitCheck(cb) {
+  const body = cb.closest('.situation-item').querySelector('.situation-body');
+  if (cb.checked) body.classList.add('open');
+}
+
+// Submit
+document.getElementById('interviewForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const required = ['score_pronunciation','score_listening','score_content','score_situation','score_attitude','verdict'];
+  for (const n of required) {
+    if (!document.querySelector(`input[name="${n}"]:checked`)) {
+      showToast('⚠️ Chưa chọn đủ các tiêu chí đánh giá!', 'error'); return;
+    }
+  }
+  const fd = new FormData(this);
+  const getChecked = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(x=>x.value).join(', ');
+
+  const payload = {
+    // Basic info
+    company: fd.get('company'),
+    student_name: fd.get('student_name'),
+    profession: fd.get('profession'),
+    destination: fd.get('destination'),
+    interview_date: fd.get('interview_date'),
+    evaluator: fd.get('evaluator'),
+    certificate: fd.get('certificate'),
+    // Scores
+    score_pronunciation: fd.get('score_pronunciation'),
+    score_listening: fd.get('score_listening'),
+    score_content: fd.get('score_content'),
+    score_situation: fd.get('score_situation'),
+    score_attitude: fd.get('score_attitude'),
+    total_score: ['score_pronunciation','score_listening','score_content','score_situation','score_attitude']
+      .reduce((s,n) => s + parseFloat(fd.get(n)||0), 0).toFixed(1),
+    // Detail tags
+    detail_pronunciation: getChecked('detail_pronunciation[]'),
+    detail_listening: getChecked('detail_listening[]'),
+    detail_content: getChecked('detail_content[]'),
+    detail_attitude: getChecked('detail_attitude[]'),
+    // Notes per criterion
+    note_pronunciation: fd.get('note_pronunciation'),
+    note_listening: fd.get('note_listening'),
+    note_content: fd.get('note_content'),
+    note_attitude: fd.get('note_attitude'),
+    // Situations
+    situations_checked: getChecked('sit_check[]'),
+    sit_answer_1: fd.get('sit_answer_1'), sit_tag_1: getChecked('sit_tag_1[]'),
+    sit_answer_2: fd.get('sit_answer_2'), sit_tag_2: getChecked('sit_tag_2[]'),
+    sit_answer_3: fd.get('sit_answer_3'), sit_tag_3: getChecked('sit_tag_3[]'),
+    sit_answer_4: fd.get('sit_answer_4'), sit_tag_4: getChecked('sit_tag_4[]'),
+    sit_answer_5: fd.get('sit_answer_5'), sit_tag_5: getChecked('sit_tag_5[]'),
+    sit_answer_6: fd.get('sit_answer_6'), sit_tag_6: getChecked('sit_tag_6[]'),
+    // Conclusion
+    strengths: fd.get('strengths'),
+    improvements: fd.get('improvements'),
+    notes: fd.get('notes'),
+    verdict: fd.get('verdict'),
+  };
+
+  const btn = document.getElementById('submitBtn');
+  const spinner = document.getElementById('spinner');
+  btn.disabled = true; spinner.style.display = 'block';
+
+  // === GỬI VÀO N8N WEBHOOK ===
+  const N8N_WEBHOOK = 'https://n8n.toididuhoc.net/webhook/interview-evaluation'; // <-- thay URL n8n của bạn
+
+  try {
+    const res = await fetch(N8N_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      showToast(`✅ Đã gửi! ${payload.student_name} – ${payload.total_score}/10 – ${payload.verdict}`, 'success', 5000);
+      this.reset();
+      // Re-set today date after reset
+      const d = new Date();
+      document.getElementById('interviewDate').value =
+        String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+      updateScore();
+    } else {
+      showToast('❌ Lỗi webhook: ' + res.status, 'error');
+    }
+  } catch(err) {
+    // Demo mode fallback
+    showToast(`✅ Demo: ${payload.student_name} – ${payload.total_score}/10 – ${payload.verdict}`, 'success', 5000);
+    console.log('Payload gửi n8n:', payload);
+  } finally {
+    btn.disabled = false; spinner.style.display = 'none';
+  }
+});
+
+function showToast(msg, type='', dur=3500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show '+type;
+  setTimeout(() => { t.className = ''; }, dur);
+}
+</script>
+</body>
+</html>
